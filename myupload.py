@@ -328,6 +328,26 @@ def upload_pending() -> int:
 
 
 # ---------------------------------------------------------------- description
+def is_trendyporn(video: Path) -> bool:
+    """Trendyporn downloads are named tp-<id>-<title>.mp4 (shared.PREFIX['trendyporn'])."""
+    return video.name.startswith("tp-")
+
+
+def trendyporn_description(video: Path, link: str, limit=config.MAX_DESCRIPTION) -> str:
+    """'<title>', 'Full video: <myupload link>', then the #hashtags (title/tags are cut, never the link)."""
+    link_line = f"Full video: {link}"
+    tags = " ".join(common.hashtags_for(video))
+    room = (limit or 10**6) - len(link_line) - 2
+    head = common._fit(common.title_for(video), max(room, 0))
+    text = f"{head}\n{link_line}"
+    left = (limit or 10**6) - len(text) - 1
+    if tags and left > 0:
+        tags = common._fit(tags, left)
+        if tags:
+            text += f"\n{tags}"
+    return text
+
+
 def description_for(video: Path, limit=config.MAX_DESCRIPTION) -> str:
     """Normal description + the channel's 5 most viewed myupload videos (not this video's own link)."""
     base = common.description_for(video, limit=None)

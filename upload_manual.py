@@ -286,7 +286,16 @@ def process_queue(folder=None):
         print(f"No new videos in {folder or config.VIDEOS_DIR}")
         return True
     for video in videos:
-        description = myupload.description_for(video)
+        if myupload.is_trendyporn(video):
+            # trendyporn: the myupload link must exist first; it goes into the description
+            print(f"\n[trendyporn] {video.name}: making sure the myupload link exists ...")
+            link = myupload.ensure_link(video)
+            if not link:
+                print("  no myupload link yet; not uploading this one now (retried on the next pass)")
+                continue
+            description = myupload.trendyporn_description(video, link)
+        else:
+            description = myupload.description_for(video)
         print(f"\n[{config.SOURCE}] Uploading {video.name} ...")
         diag.status(f"uploading {video.name}: filling the form and attaching the file")
         try:
